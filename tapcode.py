@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rcpanel: start, resume and stop Claude Code Remote Control chats from your phone.
+"""tapcode: start, resume and stop Claude Code Remote Control chats from your phone.
 
 One tap = a new tmux window running `claude --remote-control` in the project folder
 (or `--resume` for a previous chat). Python standard library only.
@@ -27,10 +27,10 @@ from urllib.parse import parse_qs, urlparse
 
 VERSION = '0.1.0'
 HOME = Path.home()
-CONF = Path(os.environ.get('RCPANEL_CONF', HOME / '.config' / 'rcpanel'))
+CONF = Path(os.environ.get('TAPCODE_CONF', HOME / '.config' / 'tapcode'))
 CLAUDE_DIR = HOME / '.claude'
 STATIC = Path(__file__).resolve().parent / 'static'
-COOKIE = 'rcpanel'
+COOKIE = 'tapcode'
 COOKIE_DAYS = 90
 NAME_RE = re.compile(r'^[a-z0-9][a-z0-9._-]{0,40}$')
 UUID_RE = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
@@ -348,7 +348,7 @@ CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' '
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = 'rcpanel'
+    server_version = 'tapcode'
     sys_version = ''
     my_ip = ''
     hosts = set()
@@ -505,10 +505,10 @@ def main():
         if ip:
             break
         if i == 0:
-            print('Waiting for Tailscale (rcpanel only listens on the Tailscale IP)…', flush=True)
+            print('Waiting for Tailscale (tapcode only listens on the Tailscale IP)…', flush=True)
         time.sleep(5)
     if not ip:
-        sys.exit('Tailscale is not connected: rcpanel listens on no other interface.')
+        sys.exit('Tailscale is not connected: tapcode listens on no other interface.')
     Handler.my_ip = ip
     port = CFG['port']
     hosts = {ip, f'{ip}:{port}'}
@@ -530,7 +530,7 @@ def main():
             print(f'Cannot listen on {ip}:{port} ({e}); retrying…', flush=True)
             time.sleep(5)
     srv.daemon_threads = True
-    print(f'rcpanel {VERSION} on http://{ip}:{port}  (base folder: {CFG["base"]})', flush=True)
+    print(f'tapcode {VERSION} on http://{ip}:{port}  (base folder: {CFG["base"]})', flush=True)
     srv.serve_forever()
 
 

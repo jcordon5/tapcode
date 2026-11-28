@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# rcpanel installer. Run it as the user you use Claude Code with (not as root).
+# tapcode installer. Run it as the user you use Claude Code with (not as root).
 #   bash install.sh
 set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONF="$HOME/.config/rcpanel"
+CONF="$HOME/.config/tapcode"
 UNIT_DIR="$HOME/.config/systemd/user"
 B=$'\e[1m'; D=$'\e[2m'; R=$'\e[0m'; G=$'\e[32m'; Y=$'\e[33m'; E=$'\e[31m'
 
@@ -15,7 +15,7 @@ die()  { printf '%s✗ %s%s\n' "$E" "$*" "$R" >&2; exit 1; }
 ask()  { local p="$1" def="${2:-}" a; read -r -p "$p${def:+ [$def]}: " a </dev/tty; printf '%s' "${a:-$def}"; }
 confirm() { local a; read -r -p "$1 [Y/n]: " a </dev/tty; [[ -z "$a" || "$a" =~ ^[yYsS] ]]; }
 
-say "${B}rcpanel${R}: your Claude Code chats on your phone, no terminal needed."
+say "${B}tapcode${R}: your Claude Code chats on your phone, no terminal needed."
 say ""
 
 [[ $EUID -eq 0 ]] && die "Don't run this as root: use the user you work with Claude Code as."
@@ -39,9 +39,9 @@ CLAUDE="$(command -v claude || true)"
 "$CLAUDE" auth status 2>/dev/null | grep -q '"loggedIn": *true' || die "Claude Code is not logged in: run 'claude' and sign in."
 ok "Claude Code $("$CLAUDE" --version 2>/dev/null | cut -d' ' -f1) ($CLAUDE)"
 
-# Tailscale: rcpanel only listens there (that is what keeps it off the internet)
+# Tailscale: tapcode only listens there (that is what keeps it off the internet)
 if ! command -v tailscale >/dev/null; then
-  warn "rcpanel only works over Tailscale (a private network between your devices), and it isn't installed."
+  warn "tapcode only works over Tailscale (a private network between your devices), and it isn't installed."
   if confirm "Install it with the official script (https://tailscale.com/install.sh)?"; then
     curl -fsSL https://tailscale.com/install.sh | sh
   else
@@ -143,13 +143,13 @@ fi
 
 # ── Service ──
 mkdir -p "$UNIT_DIR"
-cat > "$UNIT_DIR/rcpanel.service" <<EOF
+cat > "$UNIT_DIR/tapcode.service" <<EOF
 [Unit]
-Description=rcpanel: Claude Code Remote Control chats from your phone
+Description=tapcode: Claude Code Remote Control chats from your phone
 After=network-online.target tailscaled.service
 
 [Service]
-ExecStart=$(command -v python3) $DIR/rcpanel.py
+ExecStart=$(command -v python3) $DIR/tapcode.py
 Environment=PATH=$(dirname "$CLAUDE"):/usr/local/bin:/usr/bin:/bin
 Restart=always
 RestartSec=5
@@ -160,9 +160,9 @@ KillMode=process
 WantedBy=default.target
 EOF
 systemctl --user daemon-reload
-systemctl --user enable rcpanel.service >/dev/null 2>&1
-systemctl --user restart rcpanel.service
-ok "rcpanel service running"
+systemctl --user enable tapcode.service >/dev/null 2>&1
+systemctl --user restart tapcode.service
+ok "tapcode service running"
 
 if [[ "$(loginctl show-user "$USER" -p Linger --value 2>/dev/null)" != yes ]]; then
   say "   To start on boot without anyone logging in, systemd needs 'linger' for your user."
@@ -170,7 +170,7 @@ if [[ "$(loginctl show-user "$USER" -p Linger --value 2>/dev/null)" != yes ]]; t
 fi
 
 sleep 2
-systemctl --user is-active --quiet rcpanel.service || die "The service doesn't start: journalctl --user -u rcpanel -n 30"
+systemctl --user is-active --quiet tapcode.service || die "The service doesn't start: journalctl --user -u tapcode -n 30"
 
 say ""
 say "${B}Done.${R} With Tailscale on your phone, open:"
