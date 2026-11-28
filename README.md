@@ -1,49 +1,58 @@
 # rcpanel
 
-**Tus chats de Claude Code en el móvil, sin abrir la terminal.**
+**Your Claude Code chats on your phone, no terminal needed.**
 
-Tienes Claude Code en un servidor o VPS. Desde el móvil quieres empezar un chat que trabaje en tus proyectos, o retomar uno de ayer. Sin rcpanel tienes que entrar por SSH, ir a la carpeta, lanzar `claude`, activar `/remote-control` y no cerrar esa terminal. Con rcpanel es un toque:
+You run Claude Code on a server or VPS. From your phone you want to start a chat that works on your projects, or pick up yesterday's. Without rcpanel that means SSH, `cd` into the folder, run `claude`, turn on `/remote-control` and keep that terminal alive. With rcpanel it's one tap.
 
-- **Proyectos:** cada carpeta de tu carpeta base es una baldosa. *Nuevo chat* abre Claude ahí con el control remoto activado y te da el botón para seguir en la app de Claude.
-- **Retomar:** los chats anteriores de cada proyecto, con su título. Tocar uno lo reabre con `--resume` en la carpeta donde empezó.
-- **Abiertos:** qué chats están vivos y si están trabajando o esperando. *Abrir* o *Parar*; la conversación queda guardada.
-- **Todos:** todos los chats, del más reciente al más antiguo, con su carpeta.
-- **Contexto:** el `CLAUDE.md` del proyecto y la memoria que Claude guarda de él.
-- **Nuevo proyecto:** crea la carpeta y abre ahí el primer chat.
+<p align="center">
+  <img src="docs/home.png" width="200" alt="Running chats and projects">
+  <img src="docs/project.png" width="200" alt="A project: new chat, context and previous chats">
+  <img src="docs/all.png" width="200" alt="All chats, newest first">
+  <img src="docs/context.png" width="200" alt="Project context: CLAUDE.md and memory">
+</p>
 
-Por debajo, cada chat es una ventana de tmux con `claude --remote-control`. Sigue vivo aunque cierres el móvil, y puedes verlo desde la terminal con `tmux attach`.
+- **Projects:** every folder in your base folder is a tile. *New chat* starts Claude there with Remote Control on and gives you a button to continue in the Claude app.
+- **Resume:** each project's previous chats, by title. Tap one to reopen it with `--resume`, in the folder it started in.
+- **Running:** which chats are alive and whether they are working or waiting. *Open* or *Stop*; the conversation is kept.
+- **All chats:** every chat, newest first, tagged with its folder.
+- **Context:** the project's `CLAUDE.md` and the memory Claude keeps about it.
+- **New project:** creates the folder and opens the first chat in it.
 
-## Instalar
+Under the hood each chat is a tmux window running `claude --remote-control`. It keeps running when you close your phone, and you can look at it from a terminal with `tmux attach`.
 
-Requisitos: Linux con systemd, Claude Code con la sesión iniciada, Python 3.8+, tmux y [Tailscale](https://tailscale.com). El instalador ofrece instalar tmux y Tailscale si faltan.
+The interface is in English, or in Spanish if your phone is set to Spanish. Light and dark mode follow the system.
+
+## Install
+
+Requirements: Linux with systemd, Claude Code logged in, Python 3.8+, tmux and [Tailscale](https://tailscale.com). The installer offers to install tmux and Tailscale if they are missing.
 
 ```bash
-git clone <este repo> ~/rcpanel
+git clone <this repo> ~/rcpanel
 bash ~/rcpanel/install.sh
 ```
 
-Te pregunta la carpeta base, la sesión de tmux, el modo de permisos y un PIN. Al terminar te da la dirección, del tipo `http://100.x.y.z:8790`. Ábrela en el móvil con Tailscale conectado y añádela a la pantalla de inicio.
+It asks for your base folder, the tmux session, the permission mode and a PIN. At the end it prints the address, something like `http://100.x.y.z:8790`. Open it on your phone with Tailscale connected and add it to your home screen.
 
-- Actualizar: `git pull` y `systemctl --user restart rcpanel`.
-- Cambiar la configuración o el PIN: vuelve a ejecutar `install.sh`.
-- Desinstalar: `bash uninstall.sh`, o `bash uninstall.sh --purge` para borrar también la configuración. Tus chats y proyectos no se tocan.
+- Update: `git pull`, then `systemctl --user restart rcpanel`.
+- Change settings or the PIN: run `install.sh` again.
+- Uninstall: `bash uninstall.sh`, or `bash uninstall.sh --purge` to also delete the config. Your chats and projects are never touched.
 
-## Seguridad
+## Security
 
-rcpanel lanza Claude Code con acceso a tu servidor, así que **no debe poder abrirse desde internet, y por diseño no puede**:
+rcpanel starts Claude Code with access to your server, so **it must not be reachable from the internet, and by design it can't be**:
 
-- **Solo escucha en la IP de Tailscale.** No hay ninguna opción para escuchar en otra interfaz. Sin Tailscale conectado, no arranca.
-- **Solo atiende a otros dispositivos de tu tailnet.** Rechaza las conexiones que vienen de la propia máquina, así que un proxy o túnel montado en el servidor (nginx, Caddy, cloudflared, ngrok, Tailscale Funnel…) recibe un 403. También rechaza las peticiones con cabeceras de proxy y las que traen un `Host` desconocido.
-- **PIN de 6 cifras.** Se guarda solo su hash (PBKDF2), en `~/.config/rcpanel/`, con permisos 600. Tras 5 fallos se bloquea 5 minutos. La sesión es una cookie firmada, `HttpOnly` y `SameSite=Strict`, de 90 días.
-- **Protección CSRF, CSP estricta, sin dependencias** (solo la biblioteca estándar de Python) y nombres de proyecto validados: no se puede salir de la carpeta base.
+- **It only listens on the Tailscale IP.** There is no setting to listen anywhere else. Without Tailscale connected, it doesn't start.
+- **It only answers other devices on your tailnet.** Connections from the server itself are refused, so a proxy or tunnel on the server (nginx, Caddy, cloudflared, ngrok, Tailscale Funnel…) gets a 403. Requests with proxy headers or an unknown `Host` are refused too.
+- **6-digit PIN.** Only its hash is stored (PBKDF2), in `~/.config/rcpanel/`, mode 600. After 5 wrong attempts it locks for 5 minutes. The session is a signed cookie, `HttpOnly` and `SameSite=Strict`, valid for 90 days.
+- **CSRF protection, a strict CSP, no dependencies** (Python standard library only) and validated project names: nothing can escape the base folder.
 
-Lo que no cubre: alguien con acceso a tu servidor que monte a propósito un reenvío desde otro equipo de la tailnet, o alguien con tu PIN dentro de tu tailnet. Comparte la tailnet solo con dispositivos tuyos.
+What it doesn't cover: someone with access to your server deliberately forwarding it from another machine on your tailnet, or someone on your tailnet who knows your PIN. Only share your tailnet with your own devices.
 
-## Cómo funciona
+## How it works
 
-- Chats vivos: `~/.claude/sessions/<pid>.json`, con su ventana de tmux, su estado y el enlace remoto.
-- Chats anteriores: `~/.claude/projects/<carpeta>/*.jsonl`.
-- Abrir: `tmux new-window … claude --remote-control <proyecto> --session-id <uuid>` (o `--resume <id>`).
-- Parar: SIGTERM al proceso de Claude.
+- Running chats: `~/.claude/sessions/<pid>.json`, with the tmux window, the status and the remote link.
+- Previous chats: `~/.claude/projects/<folder>/*.jsonl`.
+- Start: `tmux new-window … claude --remote-control <project> --session-id <uuid>` (or `--resume <id>`).
+- Stop: SIGTERM to the Claude process.
 
-Los ficheros de `~/.claude` son internos de Claude Code. Si una versión los cambia, el panel muestra menos información (títulos o estado), pero abrir y retomar chats sigue funcionando.
+The files under `~/.claude` are Claude Code internals. If a release changes them, the panel shows less (titles or status), but starting and resuming chats keeps working.

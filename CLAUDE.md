@@ -1,16 +1,18 @@
 # rcpanel
 
-Web app (PWA) para abrir, retomar y parar chats de Claude Code con control remoto desde el móvil. Ver `README.md`.
+Web app (PWA) to start, resume and stop Claude Code Remote Control chats from a phone. See `README.md`.
 
-- `rcpanel.py`: servidor, solo biblioteca estándar. `static/index.html`: toda la interfaz, sin build. `install.sh` / `uninstall.sh`.
-  `tools/make_icons.py` regenera los PNG del icono.
-- Configuración del usuario fuera del repo: `~/.config/rcpanel/` (`config.json`, `pin.hash`, `secret`). Servicio de systemd de usuario `rcpanel`.
+- `rcpanel.py`: the server, Python standard library only. `static/index.html`: the whole UI, no build step. `install.sh` / `uninstall.sh`.
+  `tools/make_icons.py` regenerates the PNG icons. `docs/`: README screenshots, made with fake demo data (never real chats or projects).
+- User config lives outside the repo: `~/.config/rcpanel/` (`config.json`, `pin.hash`, `secret`). systemd user service `rcpanel`.
+- English is the base language: code, comments, docs and installer. The UI has English and Spanish (`STR` in `index.html`,
+  picked from the browser language); server error messages are English and the UI translates them.
 
-## Reglas
-- **La seguridad de red no es configurable:** solo IP de Tailscale, se rechazan las conexiones desde la propia máquina (corta proxies y túneles locales),
-  las cabeceras de proxy y los `Host` desconocidos. No añadir opciones para escuchar en otra interfaz ni para saltarse estas comprobaciones, tampoco para pruebas.
-  Para probar desde el propio servidor, usa un script aparte que importe el módulo y cambie `Handler.my_ip`.
-- Leer `~/.claude` de forma tolerante: son ficheros internos de Claude Code. Si falta un campo, se muestra menos, pero nunca debe romperse.
-- `claude` se lanza por su ruta absoluta y sin shell (`zsh -lc` no carga el PATH de `.zshrc`).
-- Un chat se retoma desde la carpeta donde empezó (la `cwd` del `.jsonl`).
-- Sin dependencias, iconos SVG y nunca emojis, textos cortos.
+## Rules
+- **Network security is not configurable:** Tailscale IP only; connections from the machine itself are refused (that blocks local
+  proxies and tunnels), and so are proxy headers and unknown `Host` values. Never add an option to listen elsewhere or skip these
+  checks, not even for testing. To test from the server, use a separate script that imports the module and changes `Handler.my_ip`.
+- Read `~/.claude` tolerantly: those are Claude Code internals. A missing field means showing less, never breaking.
+- `claude` runs by absolute path and without a shell (`zsh -lc` doesn't load the PATH from `.zshrc`).
+- A chat is resumed from the folder it started in (the `cwd` in its `.jsonl`).
+- No dependencies, SVG icons and never emojis, short texts.

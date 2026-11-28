@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -71,7 +71,7 @@ h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacin
 .tabs button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--line); color: var(--ink); font-size: 12px; font-weight: 600; margin-right: 6px; }
 
-/* Hoja inferior */
+/* Bottom sheet */
 .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; }
 .scrim.on { opacity: 1; pointer-events: auto; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 640px; margin: 0 auto; z-index: 11;
@@ -148,15 +148,15 @@ pre.screen { background: #1d1b18; color: #e9e4da; border-radius: 12px; padding: 
   <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 8 9 12 5 16"/><line x1="12" y1="16" x2="19" y2="16"/></svg></div>
   <h1>Claude</h1>
   <div class="sp"></div>
-  <button class="iconbtn" onclick="load()" aria-label="Actualizar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
+  <button class="iconbtn" onclick="load()" aria-label="Refresh" data-t-aria="refresh"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
 </header>
 
-<h2>Abiertos</h2>
+<h2 data-t="running">Running</h2>
 <div class="live" id="live"><div class="empty">…</div></div>
 
 <div class="tabs" role="tablist">
-  <button class="on" data-tab="grid" onclick="tab('grid')">Proyectos</button>
-  <button data-tab="all" onclick="tab('all')">Todos</button>
+  <button class="on" data-tab="grid" onclick="tab('grid')" data-t="projects">Projects</button>
+  <button data-tab="all" onclick="tab('all')" data-t="all">All chats</button>
 </div>
 <div class="grid" id="grid"></div>
 <div class="chats hidden" id="all"></div>
@@ -178,8 +178,45 @@ const I = {
   check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12 10 17 19 7"/></svg>',
   del: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><line x1="17" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="17" y2="15"/></svg>',
 };
+/* ── i18n: English by default, Spanish if the browser is in Spanish ── */
+const STR = {
+  en: {
+    refresh: 'Refresh', running: 'Running', projects: 'Projects', all: 'All chats', general: 'General',
+    busy: 'Working', idle: 'Waiting', newChatTitle: 'New chat', stop: 'Stop', open: 'Open', noneRunning: 'No chats running',
+    newProject: 'New project', untitled: 'Untitled', openTag: 'Running', noChats: 'No chats yet', noChatsHere: 'No chats here yet',
+    loading: 'Loading…', back: 'Back', context: 'Context', contextOf: 'context', noContext: 'This project has no CLAUDE.md or memory yet',
+    newChat: 'New chat', previous: 'Previous', notStarted: "Didn't start", terminalSays: 'This is what the terminal says:', empty: '(empty)',
+    close: 'Close', openInClaude: 'Open in Claude', startedSlow: 'Started. The link takes a moment: you will find it under “Running”.',
+    resuming: 'Resuming…', opening: 'Opening chat…', failed: "Couldn't do it", folderName: 'folder-name', createOpen: 'Create and open chat',
+    nameRule: 'Lowercase letters, numbers and dashes', creating: 'Creating…', stopQ: n => `Stop the chat in ${n}?`,
+    stopNote: 'The conversation is saved: you can resume it later.', stopping: 'Stopping…', del: 'Delete',
+    now: 'now', min: n => `${n} min ago`, hr: n => `${n} h ago`, day: n => `${n} d ago`,
+  },
+  es: {
+    refresh: 'Actualizar', running: 'Abiertos', projects: 'Proyectos', all: 'Todos', general: 'General',
+    busy: 'Trabajando', idle: 'Esperando', newChatTitle: 'Chat nuevo', stop: 'Parar', open: 'Abrir', noneRunning: 'Ningún chat abierto',
+    newProject: 'Nuevo proyecto', untitled: 'Sin título', openTag: 'Abierto', noChats: 'Todavía no hay chats', noChatsHere: 'Todavía no hay chats aquí',
+    loading: 'Cargando…', back: 'Volver', context: 'Contexto', contextOf: 'contexto', noContext: 'Este proyecto no tiene CLAUDE.md ni memoria todavía',
+    newChat: 'Nuevo chat', previous: 'Anteriores', notStarted: 'No ha arrancado', terminalSays: 'Esto pone la terminal:', empty: '(vacía)',
+    close: 'Cerrar', openInClaude: 'Abrir en Claude', startedSlow: 'Arrancado. El enlace tarda en aparecer: lo tendrás en «Abiertos».',
+    resuming: 'Retomando…', opening: 'Abriendo chat…', failed: 'No se pudo', folderName: 'nombre-carpeta', createOpen: 'Crear y abrir chat',
+    nameRule: 'Minúsculas, números y guiones', creating: 'Creando…', stopQ: n => `¿Parar el chat de ${n}?`,
+    stopNote: 'La conversación se guarda: luego puedes retomarla.', stopping: 'Parando…', del: 'Borrar',
+    now: 'ahora', min: n => `hace ${n} min`, hr: n => `hace ${n} h`, day: n => `hace ${n} d`,
+    // Mensajes del servidor
+    'Wrong PIN': 'PIN incorrecto', 'Too many attempts: wait 5 minutes': 'Demasiados intentos: espera 5 minutos',
+    'Unknown project': 'Proyecto desconocido', 'Invalid chat': 'Chat no válido', "Can't find that chat's folder": 'No encuentro la carpeta de ese chat',
+    'Use lowercase letters, numbers and dashes': 'Usa minúsculas, números y guiones', 'Already exists': 'Ya existe',
+    'Claude did not start Remote Control': 'Claude no ha arrancado el control remoto',
+  },
+};
+const LANG = (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en';
+document.documentElement.lang = LANG;
+const T = (k, ...a) => { const v = STR[LANG][k] ?? STR.en[k] ?? k; return typeof v === 'function' ? v(...a) : v; };
+document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); });
+document.querySelectorAll('[data-t-aria]').forEach(e => { e.setAttribute('aria-label', T(e.dataset.tAria)); });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const label = n => n === 'general' ? 'General' : n;
+const label = n => n === 'general' ? T('general') : n;
 let state = { projects: [], live: [] };
 
 async function api(path, body) {
@@ -192,11 +229,11 @@ async function api(path, body) {
 
 function ago(t) {
   const s = Date.now() / 1000 - t;
-  if (s < 60) return 'ahora';
-  if (s < 3600) return `hace ${Math.floor(s / 60)} min`;
-  if (s < 86400) return `hace ${Math.floor(s / 3600)} h`;
-  if (s < 86400 * 7) return `hace ${Math.floor(s / 86400)} d`;
-  return new Date(t * 1000).toLocaleDateString('es', { day: 'numeric', month: 'short' });
+  if (s < 60) return T('now');
+  if (s < 3600) return T('min', Math.floor(s / 60));
+  if (s < 86400) return T('hr', Math.floor(s / 3600));
+  if (s < 86400 * 7) return T('day', Math.floor(s / 86400));
+  return new Date(t * 1000).toLocaleDateString(LANG, { day: 'numeric', month: 'short' });
 }
 
 async function load() {
@@ -209,11 +246,11 @@ function render() {
   const live = state.live.slice().sort((a, b) => b.updated - a.updated);
   document.getElementById('live').innerHTML = live.length ? live.map(s => `
     <div class="lcard">
-      <span class="dot ${s.status === 'busy' ? 'busy' : ''}" title="${s.status === 'busy' ? 'Trabajando' : 'Esperando'}"></span>
-      <div class="txt"><div class="p">${esc(label(s.project || '—'))}</div><div class="n">${esc(s.title || 'Chat nuevo')}</div></div>
-      <button class="pill ghost" onclick="askStop(${s.pid}, '${esc(label(s.project))}')" aria-label="Parar">${I.stop}</button>
-      ${s.url ? `<a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener">Abrir ${I.open}</a>` : ''}
-    </div>`).join('') : '<div class="empty">Ningún chat abierto</div>';
+      <span class="dot ${s.status === 'busy' ? 'busy' : ''}" title="${T(s.status === 'busy' ? 'busy' : 'idle')}"></span>
+      <div class="txt"><div class="p">${esc(label(s.project || '—'))}</div><div class="n">${esc(s.title || T('newChatTitle'))}</div></div>
+      <button class="pill ghost" onclick="askStop(${s.pid}, '${esc(label(s.project))}')" aria-label="${T('stop')}">${I.stop}</button>
+      ${s.url ? `<a class="pill" href="${esc(s.url)}" target="_blank" rel="noopener">${T('open')} ${I.open}</a>` : ''}
+    </div>`).join('') : `<div class="empty">${T('noneRunning')}</div>`;
 
   const liveBy = new Set(state.live.map(s => s.project));
   document.getElementById('grid').innerHTML = state.projects.map(p => `
@@ -222,10 +259,10 @@ function render() {
       ${liveBy.has(p.name) ? '<span class="dot"></span>' : ''}
       <span class="nm">${esc(label(p.name))}</span>
     </button>`).join('') + `
-    <button class="tile add" onclick="newProject()"><span class="ico">${I.plus}</span><span class="nm">Nuevo proyecto</span></button>`;
+    <button class="tile add" onclick="newProject()"><span class="ico">${I.plus}</span><span class="nm">${T('newProject')}</span></button>`;
 }
 
-/* ── Todos los chats ── */
+/* ── All chats ── */
 let curTab = 'grid';
 function tab(t) {
   curTab = t;
@@ -242,13 +279,13 @@ async function loadAll() {
   const liveIds = new Set(state.live.map(s => s.id));
   el.innerHTML = chats.length ? chats.map(c => `
     <button class="chat" onclick="start('${esc(c.project)}', '${esc(c.id)}')">
-      <div class="txt"><div class="t">${esc(c.title || c.prompt || 'Sin título')}</div>
-      <div class="m"><span class="tag">${esc(c.dir || 'General')}</span>${liveIds.has(c.id) ? '<b style="color:var(--ok)">Abierto</b> · ' : ''}${ago(c.mtime)}</div></div>
+      <div class="txt"><div class="t">${esc(c.title || c.prompt || T('untitled'))}</div>
+      <div class="m"><span class="tag">${esc(c.dir || T('general'))}</span>${liveIds.has(c.id) ? `<b style="color:var(--ok)">${T('openTag')}</b> · ` : ''}${ago(c.mtime)}</div></div>
       ${liveIds.has(c.id) ? I.open : I.play}
-    </button>`).join('') : '<div class="empty">Todavía no hay chats</div>';
+    </button>`).join('') : `<div class="empty">${T('noChats')}</div>`;
 }
 
-/* ── Contexto: CLAUDE.md y memoria ── */
+/* ── Context: CLAUDE.md and memory ── */
 function md(t) {
   const lines = esc(t).split('\n'); let out = '', code = false, list = false;
   const inline = x => x.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
@@ -269,15 +306,15 @@ function md(t) {
   return out;
 }
 async function showContext(name) {
-  working('Cargando…');
+  working(T('loading'));
   let files = [];
   try { files = (await api('/api/context?p=' + encodeURIComponent(name))).files; } catch (e) { }
-  sheet(`<h3><button class="iconbtn" onclick="openProject('${esc(name)}')" aria-label="Volver">${I.back}</button>${esc(label(name))} · contexto</h3>
+  sheet(`<h3><button class="iconbtn" onclick="openProject('${esc(name)}')" aria-label="${T('back')}">${I.back}</button>${esc(label(name))} · ${T('contextOf')}</h3>
     ${files.length ? files.map(f => `<details class="ctx"${files.length === 1 ? ' open' : ''}><summary>${esc(f.label)}</summary><div class="mdv">${md(f.text)}</div></details>`).join('')
-      : '<div class="empty">Este proyecto no tiene CLAUDE.md ni memoria todavía</div>'}`);
+      : `<div class="empty">${T('noContext')}</div>`}`);
 }
 
-/* ── Hoja ── */
+/* ── Bottom sheet ── */
 function sheet(html) {
   document.getElementById('sheetbody').innerHTML = html;
   document.getElementById('scrim').classList.add('on');
@@ -290,10 +327,10 @@ function closeSheet() {
 
 async function openProject(name) {
   sheet(`<h3>${esc(label(name))}</h3>
-    <button class="big" id="newchat" onclick="start('${esc(name)}')">${I.chat} Nuevo chat</button>
+    <button class="big" id="newchat" onclick="start('${esc(name)}')">${I.chat} ${T('newChat')}</button>
     <div style="height:10px"></div>
-    <button class="big sec" onclick="showContext('${esc(name)}')">${I.book} Contexto</button>
-    <h2>Anteriores</h2><div class="chats" id="chats"><div class="empty">…</div></div>`);
+    <button class="big sec" onclick="showContext('${esc(name)}')">${I.book} ${T('context')}</button>
+    <h2>${T('previous')}</h2><div class="chats" id="chats"><div class="empty">…</div></div>`);
   let chats = [];
   try { chats = (await api('/api/chats?p=' + encodeURIComponent(name))).chats; } catch (e) { }
   const liveIds = new Set(state.live.map(s => s.id));
@@ -301,10 +338,10 @@ async function openProject(name) {
   if (!el) return;
   el.innerHTML = chats.length ? chats.map(c => `
     <button class="chat" onclick="start('${esc(name)}', '${esc(c.id)}')">
-      <div class="txt"><div class="t">${esc(c.title || c.prompt || 'Sin título')}</div>
-      <div class="m">${liveIds.has(c.id) ? '<b style="color:var(--ok)">Abierto</b> · ' : ''}${ago(c.mtime)}</div></div>
+      <div class="txt"><div class="t">${esc(c.title || c.prompt || T('untitled'))}</div>
+      <div class="m">${liveIds.has(c.id) ? `<b style="color:var(--ok)">${T('openTag')}</b> · ` : ''}${ago(c.mtime)}</div></div>
       ${liveIds.has(c.id) ? I.open : I.play}
-    </button>`).join('') : '<div class="empty">Todavía no hay chats aquí</div>';
+    </button>`).join('') : `<div class="empty">${T('noChatsHere')}</div>`;
 }
 
 function working(text) {
@@ -314,17 +351,17 @@ function working(text) {
 
 function done(r, name) {
   if (!r.ok && r.error) {
-    sheet(`<h3>No ha arrancado</h3><div class="empty" style="margin-bottom:10px">${esc(r.error)}. Esto pone la terminal:</div>
-      <pre class="screen">${esc(r.screen || '(vacía)')}</pre><button class="big sec" onclick="closeSheet()">Cerrar</button>`);
+    sheet(`<h3>${T('notStarted')}</h3><div class="empty" style="margin-bottom:10px">${esc(T(r.error))}. ${T('terminalSays')}</div>
+      <pre class="screen">${esc(r.screen || T('empty'))}</pre><button class="big sec" onclick="closeSheet()">${T('close')}</button>`);
     load(); return;
   }
   if (r.url) {
     sheet(`<h3><span style="color:var(--ok)">${I.check}</span> ${esc(label(name))}</h3>
-      <a class="big" href="${esc(r.url)}" target="_blank" rel="noopener" onclick="setTimeout(closeSheet, 400)">Abrir en Claude ${I.open}</a>
-      <div style="height:10px"></div><button class="big sec" onclick="closeSheet()">Cerrar</button>`);
+      <a class="big" href="${esc(r.url)}" target="_blank" rel="noopener" onclick="setTimeout(closeSheet, 400)">${T('openInClaude')} ${I.open}</a>
+      <div style="height:10px"></div><button class="big sec" onclick="closeSheet()">${T('close')}</button>`);
   } else {
-    sheet(`<h3>${esc(label(name))}</h3><div class="empty" style="margin-bottom:14px">Arrancado. El enlace tarda en aparecer: lo tendrás en «Abiertos».</div>
-      <button class="big sec" onclick="closeSheet()">Cerrar</button>`);
+    sheet(`<h3>${esc(label(name))}</h3><div class="empty" style="margin-bottom:14px">${T('startedSlow')}</div>
+      <button class="big sec" onclick="closeSheet()">${T('close')}</button>`);
   }
   load();
 }
@@ -332,36 +369,36 @@ function done(r, name) {
 async function start(name, resume) {
   const lv = resume && state.live.find(s => s.id === resume);
   if (lv && lv.url) { window.open(lv.url, '_blank'); return; }
-  working(resume ? 'Retomando…' : 'Abriendo chat…');
+  working(T(resume ? 'resuming' : 'opening'));
   try { done(await api('/api/start', { project: name, resume: resume || '' }), name); }
-  catch (e) { if (e.message !== 'pin') sheet(`<h3>No se pudo</h3><div class="err">${esc(e.message)}</div><button class="big sec" onclick="closeSheet()">Cerrar</button>`); }
+  catch (e) { if (e.message !== 'pin') sheet(`<h3>${T('failed')}</h3><div class="err">${esc(T(e.message))}</div><button class="big sec" onclick="closeSheet()">${T('close')}</button>`); }
 }
 
 function newProject() {
-  sheet(`<h3>Nuevo proyecto</h3>
-    <input class="f" id="pname" placeholder="nombre-carpeta" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40">
+  sheet(`<h3>${T('newProject')}</h3>
+    <input class="f" id="pname" placeholder="${T('folderName')}" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40">
     <div class="err" id="perr"></div>
-    <button class="big" id="pgo" onclick="createProject()">${I.plus} Crear y abrir chat</button>`);
+    <button class="big" id="pgo" onclick="createProject()">${I.plus} ${T('createOpen')}</button>`);
   setTimeout(() => document.getElementById('pname')?.focus(), 250);
   document.getElementById('pname').addEventListener('keydown', e => { if (e.key === 'Enter') createProject(); });
 }
 
 async function createProject() {
   const name = document.getElementById('pname').value.trim().toLowerCase().replace(/\s+/g, '-');
-  if (!/^[a-z0-9][a-z0-9._-]{0,40}$/.test(name)) { document.getElementById('perr').textContent = 'Minúsculas, números y guiones'; return; }
-  working('Creando…');
+  if (!/^[a-z0-9][a-z0-9._-]{0,40}$/.test(name)) { document.getElementById('perr').textContent = T('nameRule'); return; }
+  working(T('creating'));
   try { done(await api('/api/new-project', { name }), name); }
-  catch (e) { if (e.message !== 'pin') { newProject(); document.getElementById('pname').value = name; document.getElementById('perr').textContent = e.message; } }
+  catch (e) { if (e.message !== 'pin') { newProject(); document.getElementById('pname').value = name; document.getElementById('perr').textContent = T(e.message); } }
 }
 
 function askStop(pid, name) {
-  sheet(`<h3>¿Parar el chat de ${esc(name)}?</h3>
-    <div class="empty" style="margin-bottom:16px">La conversación se guarda: luego puedes retomarla.</div>
-    <div class="row"><button class="big sec" onclick="closeSheet()">Volver</button>
-    <button class="big danger" onclick="doStop(${pid})">${I.stop} Parar</button></div>`);
+  sheet(`<h3>${T('stopQ', esc(name))}</h3>
+    <div class="empty" style="margin-bottom:16px">${T('stopNote')}</div>
+    <div class="row"><button class="big sec" onclick="closeSheet()">${T('back')}</button>
+    <button class="big danger" onclick="doStop(${pid})">${I.stop} ${T('stop')}</button></div>`);
 }
 async function doStop(pid) {
-  working('Parando…');
+  working(T('stopping'));
   try { await api('/api/stop', { pid }); } catch (e) { }
   closeSheet(); load();
 }
@@ -377,7 +414,7 @@ function drawPin() {
   document.getElementById('pdots').innerHTML = Array.from({ length: PIN_LEN }, (_, i) => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('');
 }
 document.getElementById('keys').innerHTML = [1,2,3,4,5,6,7,8,9,'',0,'del'].map(k =>
-  k === '' ? '<button class="blank"></button>' : k === 'del' ? `<button class="del" data-k="del" aria-label="Borrar">${I.del}</button>` : `<button data-k="${k}">${k}</button>`).join('');
+  k === '' ? '<button class="blank"></button>' : k === 'del' ? `<button class="del" data-k="del" aria-label="${T('del')}">${I.del}</button>` : `<button data-k="${k}">${k}</button>`).join('');
 document.getElementById('keys').addEventListener('click', e => {
   const b = e.target.closest('button[data-k]'); if (!b) return;
   if (b.dataset.k === 'del') pin = pin.slice(0, -1); else if (pin.length < PIN_LEN) pin += b.dataset.k;
@@ -395,7 +432,7 @@ async function tryPin() {
   const d = await r.json().catch(() => ({}));
   const dots = document.getElementById('pdots');
   dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
-  document.getElementById('pinerr').textContent = d.error || '';
+  document.getElementById('pinerr').textContent = d.error ? T(d.error) : '';
   pin = ''; drawPin();
 }
 

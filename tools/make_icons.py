@@ -1,4 +1,4 @@
-"""Genera icon-180.png e icon-512.png (fondo completo: iOS redondea las esquinas)."""
+"""Generates icon-180.png and icon-512.png (full background: iOS rounds the corners)."""
 import math, struct, zlib, sys
 def seg(px, py, ax, ay, bx, by):
     dx, dy = bx-ax, by-ay; t = max(0, min(1, ((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy)))
